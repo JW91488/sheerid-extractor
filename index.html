@@ -4,273 +4,827 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff7e2e'/%3E%3Cstop offset='100%25' stop-color='%23e5470e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='15' fill='url(%23g)'/%3E%3Cg transform='rotate(-45 32 32)' stroke='%23fff' stroke-width='5.2' stroke-linecap='round' fill='none'%3E%3Cpath d='M25 24h-7a8 8 0 0 0 0 16h7'/%3E%3Cpath d='M39 24h7a8 8 0 0 1 0 16h-7'/%3E%3Cline x1='24' y1='32' x2='40' y2='32'/%3E%3C/g%3E%3C/svg%3E">
-  <title>一键提取 · SheerID 书签工具</title>
+  <title>SheerID 一键提取中心 · 书签提取与链接检测</title>
   <style>
     :root {
-      --page-bg-light: #f5f6f8;
+      --page-bg-light: #f6f7f9;
       --page-bg-dark: #111318;
-      --card-bg-light: #ffffff;
-      --card-bg-dark: #1c1e24;
-      --card-border-light: rgba(15, 23, 42, 0.08);
-      --card-border-dark: rgba(255, 255, 255, 0.1);
+      --surface-light: #ffffff;
+      --surface-dark: #1a1c23;
+      --subtle-light: #f4f5f7;
+      --subtle-dark: #23262f;
+      --border-light: rgba(15, 23, 42, 0.08);
+      --border-dark: rgba(255, 255, 255, 0.1);
       --text-light: #18181b;
       --text-dark: #f4f4f5;
       --muted-light: #52525b;
       --muted-dark: #a1a1aa;
-      --subtle-bg-light: #f4f4f5;
-      --subtle-bg-dark: #252830;
 
-      --banner-top-light: #fff3e4;
-      --banner-bot-light: #fde3c6;
-      --banner-dot-light: rgba(234, 88, 12, 0.12);
-      --banner-top-dark: #2d1f16;
-      --banner-bot-dark: #221712;
-      --banner-dot-dark: rgba(251, 146, 60, 0.14);
+      --brand: #ee5612;
+      --brand-hover: #dc4909;
+      --brand-soft-light: #fff1e6;
+      --brand-soft-dark: rgba(238, 86, 18, 0.18);
+      --brand-ring: rgba(238, 86, 18, 0.22);
+
+      --blue-soft-light: #ebf4ff;
+      --blue-soft-dark: rgba(59, 130, 246, 0.16);
+      --blue-text-light: #2563eb;
+      --blue-text-dark: #60a5fa;
+
+      --green-soft-light: #ecfdf3;
+      --green-soft-dark: rgba(22, 163, 74, 0.16);
+      --green-text-light: #15803d;
+      --green-text-dark: #4ade80;
+      --green-border-light: #bbf7d0;
+      --green-border-dark: rgba(74, 222, 128, 0.28);
+
+      --warn-soft-light: #fff7ed;
+      --warn-soft-dark: rgba(234, 88, 12, 0.16);
+      --warn-border-light: #fed7aa;
+      --warn-border-dark: rgba(251, 146, 60, 0.28);
+
+      /* Step 1 warm peach banner */
+      --b1-top-light: #fff3e4;
+      --b1-bot-light: #fde2c4;
+      --b1-dot-light: rgba(234, 88, 12, 0.12);
+      --b1-top-dark: #2c1e15;
+      --b1-bot-dark: #211610;
+      --b1-dot-dark: rgba(251, 146, 60, 0.14);
+
+      /* Step 2 cool blue banner */
+      --b2-top-light: #edf5ff;
+      --b2-bot-light: #dcebff;
+      --b2-dot-light: rgba(37, 99, 235, 0.1);
+      --b2-top-dark: #162033;
+      --b2-bot-dark: #121928;
+      --b2-dot-dark: rgba(96, 165, 250, 0.12);
+
+      /* Step 3 fresh green banner */
+      --b3-top-light: #ebfbf2;
+      --b3-bot-light: #d6f5e4;
+      --b3-dot-light: rgba(22, 163, 74, 0.1);
+      --b3-top-dark: #13251c;
+      --b3-bot-dark: #0f1d16;
+      --b3-dot-dark: rgba(74, 222, 128, 0.12);
 
       --key-bg-light: #ffffff;
       --key-bg-dark: #2a2d36;
-      --key-text-light: #18181b;
-      --key-text-dark: #f4f4f5;
-      --key-edge-light: #e7ddd1;
-      --key-edge-dark: #16181e;
+      --key-edge-light: #e6dccf;
+      --key-edge-dark: #15171d;
 
-      --badge-bg-light: #fff0e5;
-      --badge-bg-dark: rgba(242, 90, 22, 0.18);
-      --brand: #ee5612;
-      --brand-hover: #dc4909;
-      --brand-ring: rgba(238, 86, 18, 0.24);
-
+      /* Fallback variables */
       --page-bg: var(--page-bg-light);
-      --card-bg: var(--card-bg-light);
-      --card-border: var(--card-border-light);
+      --surface: var(--surface-light);
+      --subtle: var(--subtle-light);
+      --border: var(--border-light);
       --text: var(--text-light);
       --muted: var(--muted-light);
-      --subtle-bg: var(--subtle-bg-light);
-      --banner-top: var(--banner-top-light);
-      --banner-bot: var(--banner-bot-light);
-      --banner-dot: var(--banner-dot-light);
+      --brand-soft: var(--brand-soft-light);
+      --blue-soft: var(--blue-soft-light);
+      --blue-text: var(--blue-text-light);
+      --green-soft: var(--green-soft-light);
+      --green-text: var(--green-text-light);
+      --green-border: var(--green-border-light);
+      --warn-soft: var(--warn-soft-light);
+      --warn-border: var(--warn-border-light);
+      --b1-top: var(--b1-top-light);
+      --b1-bot: var(--b1-bot-light);
+      --b1-dot: var(--b1-dot-light);
+      --b2-top: var(--b2-top-light);
+      --b2-bot: var(--b2-bot-light);
+      --b2-dot: var(--b2-dot-light);
+      --b3-top: var(--b3-top-light);
+      --b3-bot: var(--b3-bot-light);
+      --b3-dot: var(--b3-dot-light);
       --key-bg: var(--key-bg-light);
-      --key-text: var(--key-text-light);
       --key-edge: var(--key-edge-light);
-      --badge-bg: var(--badge-bg-light);
 
       @media (prefers-color-scheme: dark) {
         --page-bg: var(--page-bg-dark);
-        --card-bg: var(--card-bg-dark);
-        --card-border: var(--card-border-dark);
+        --surface: var(--surface-dark);
+        --subtle: var(--subtle-dark);
+        --border: var(--border-dark);
         --text: var(--text-dark);
         --muted: var(--muted-dark);
-        --subtle-bg: var(--subtle-bg-dark);
-        --banner-top: var(--banner-top-dark);
-        --banner-bot: var(--banner-bot-dark);
-        --banner-dot: var(--banner-dot-dark);
+        --brand-soft: var(--brand-soft-dark);
+        --blue-soft: var(--blue-soft-dark);
+        --blue-text: var(--blue-text-dark);
+        --green-soft: var(--green-soft-dark);
+        --green-text: var(--green-text-dark);
+        --green-border: var(--green-border-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --warn-border: var(--warn-border-dark);
+        --b1-top: var(--b1-top-dark);
+        --b1-bot: var(--b1-bot-dark);
+        --b1-dot: var(--b1-dot-dark);
+        --b2-top: var(--b2-top-dark);
+        --b2-bot: var(--b2-bot-dark);
+        --b2-dot: var(--b2-dot-dark);
+        --b3-top: var(--b3-top-dark);
+        --b3-bot: var(--b3-bot-dark);
+        --b3-dot: var(--b3-dot-dark);
         --key-bg: var(--key-bg-dark);
-        --key-text: var(--key-text-dark);
         --key-edge: var(--key-edge-dark);
-        --badge-bg: var(--badge-bg-dark);
       }
 
       @supports (color: light-dark(white, black)) {
         --page-bg: light-dark(var(--page-bg-light), var(--page-bg-dark));
-        --card-bg: light-dark(var(--card-bg-light), var(--card-bg-dark));
-        --card-border: light-dark(var(--card-border-light), var(--card-border-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --subtle: light-dark(var(--subtle-light), var(--subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
         --text: light-dark(var(--text-light), var(--text-dark));
         --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --subtle-bg: light-dark(var(--subtle-bg-light), var(--subtle-bg-dark));
-        --banner-top: light-dark(var(--banner-top-light), var(--banner-top-dark));
-        --banner-bot: light-dark(var(--banner-bot-light), var(--banner-bot-dark));
-        --banner-dot: light-dark(var(--banner-dot-light), var(--banner-dot-dark));
+        --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+        --blue-soft: light-dark(var(--blue-soft-light), var(--blue-soft-dark));
+        --blue-text: light-dark(var(--blue-text-light), var(--blue-text-dark));
+        --green-soft: light-dark(var(--green-soft-light), var(--green-soft-dark));
+        --green-text: light-dark(var(--green-text-light), var(--green-text-dark));
+        --green-border: light-dark(var(--green-border-light), var(--green-border-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --b1-top: light-dark(var(--b1-top-light), var(--b1-top-dark));
+        --b1-bot: light-dark(var(--b1-bot-light), var(--b1-bot-dark));
+        --b1-dot: light-dark(var(--b1-dot-light), var(--b1-dot-dark));
+        --b2-top: light-dark(var(--b2-top-light), var(--b2-top-dark));
+        --b2-bot: light-dark(var(--b2-bot-light), var(--b2-bot-dark));
+        --b2-dot: light-dark(var(--b2-dot-light), var(--b2-dot-dark));
+        --b3-top: light-dark(var(--b3-top-light), var(--b3-top-dark));
+        --b3-bot: light-dark(var(--b3-bot-light), var(--b3-bot-dark));
+        --b3-dot: light-dark(var(--b3-dot-light), var(--b3-dot-dark));
         --key-bg: light-dark(var(--key-bg-light), var(--key-bg-dark));
-        --key-text: light-dark(var(--key-text-light), var(--key-text-dark));
         --key-edge: light-dark(var(--key-edge-light), var(--key-edge-dark));
-        --badge-bg: light-dark(var(--badge-bg-light), var(--badge-bg-dark));
       }
 
       color-scheme: light dark;
       accent-color: var(--brand);
+
+      &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+      }
+      &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+      }
     }
 
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 24px 16px;
       background: var(--page-bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
       line-height: 1.55;
     }
 
-    .shell {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    /* Top Header */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      overflow: hidden;
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
-    }
-
-    /* Hero banner matching the 3D Ctrl + Shift + B keycaps visual */
-    .hero {
-      position: relative;
-      height: 196px;
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background:
-        radial-gradient(var(--banner-dot) 1.5px, transparent 1.5px) 0 0 / 16px 16px,
-        linear-gradient(165deg, var(--banner-top) 0%, var(--banner-bot) 100%);
-      border-bottom: 1px solid var(--card-border);
-      user-select: none;
-      overflow: hidden;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    .keycap {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 78px;
-      height: 78px;
-      border-radius: 18px;
-      background: var(--key-bg);
-      color: var(--key-text);
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      box-shadow:
-        0 6px 0 var(--key-edge),
-        0 14px 24px rgba(180, 90, 20, 0.14),
-        inset 0 2px 0 rgba(255, 255, 255, 0.75);
-      transition: transform 0.2s ease;
-    }
-
-    .keycap.ctrl {
-      transform: translateY(6px) rotate(-6deg);
-    }
-
-    .keycap.shift {
-      width: 86px;
-      transform: translateY(-2px) rotate(-2.5deg);
-    }
-
-    .keycap.key-b {
-      width: 84px;
-      height: 84px;
-      font-size: 26px;
-      color: #ffffff;
-      background: linear-gradient(155deg, #ff7024 0%, #e94a0c 100%);
-      box-shadow:
-        0 6px 0 #c23906,
-        0 16px 28px rgba(234, 88, 12, 0.34),
-        inset 0 2px 0 rgba(255, 255, 255, 0.38);
-      transform: translateY(-6px) rotate(4.5deg);
-    }
-
-    .cursor-svg {
-      position: absolute;
-      right: -12px;
-      bottom: -16px;
-      width: 34px;
-      height: 34px;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
-      pointer-events: none;
-    }
-
-    .card-body {
-      padding: 24px 24px 26px;
-    }
-
-    .step-row {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      text-decoration: none;
+      color: var(--text);
     }
 
-    .step-badge {
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #ff7c2c 0%, #e6490d 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(238, 86, 18, 0.28);
+      flex: none;
+    }
+
+    .brand-mark svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      min-width: 34px;
-      height: 26px;
-      padding: 0 9px;
-      border-radius: 8px;
-      background: var(--badge-bg);
-      color: var(--brand);
+      gap: 6px;
+      min-block-size: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       font-size: 13px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
     }
 
-    .step-title {
+    .nav-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .nav-btn.primary {
+      border-color: transparent;
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .nav-btn.primary:hover {
+      background: var(--brand-hover);
+      color: #ffffff;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Local Link Inspector Box (mirrors verify box layout) */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .inspector {
+      padding: 22px 24px;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .inspector-head h1 {
       margin: 0;
       font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.015em;
     }
 
-    .step-desc {
-      margin: 0 0 22px;
-      font-size: 15px;
+    .inspector-sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
       color: var(--muted);
+    }
+
+    .inspector-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .input-wrap {
+      flex: 1 1 360px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 6px 4px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px var(--brand-ring);
+      background: var(--surface);
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 9px 0;
+      outline: none;
+    }
+
+    .url-input::placeholder {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--muted);
+    }
+
+    .inline-btn {
+      flex: none;
+      min-block-size: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inline-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .submit-btn {
+      flex: none;
+      min-block-size: 46px;
+      padding: 0 22px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #f56218 0%, #e74d0d 100%);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(238, 86, 18, 0.24);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .inspect-result {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+    }
+
+    .inspect-result[hidden] {
+      display: none;
+    }
+
+    .inspect-result[data-status="ok"] {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .inspect-result[data-status="bad"] {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .inspect-title {
+      font-size: 14px;
+      font-weight: 750;
+      margin-bottom: 6px;
+    }
+
+    .inspect-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .inspect-meta code {
+      color: var(--text);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    /* Tabbed Content Container (Matches Screenshot Tabs) */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 17px 2px 15px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--text);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--brand);
+    }
+
+    .tab-panel {
+      padding: 24px;
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    /* 3-Step Tutorial Cards Grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .step-card:hover {
+      border-color: color-mix(in srgb, var(--brand) 32%, var(--border));
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .step-banner {
+      position: relative;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .step-banner.s1 {
+      gap: 12px;
+      background:
+        radial-gradient(var(--b1-dot) 1.5px, transparent 1.5px) 0 0 / 16px 16px,
+        linear-gradient(165deg, var(--b1-top) 0%, var(--b1-bot) 100%);
+    }
+
+    .step-banner.s2 {
+      padding: 16px;
+      background:
+        radial-gradient(var(--b2-dot) 1.5px, transparent 1.5px) 0 0 / 16px 16px,
+        linear-gradient(165deg, var(--b2-top) 0%, var(--b2-bot) 100%);
+    }
+
+    .step-banner.s3 {
+      padding: 16px;
+      background:
+        radial-gradient(var(--b3-dot) 1.5px, transparent 1.5px) 0 0 / 16px 16px,
+        linear-gradient(165deg, var(--b3-top) 0%, var(--b3-bot) 100%);
+    }
+
+    /* Step 1 Keycaps */
+    .keycap {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: var(--key-bg);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      box-shadow:
+        0 5px 0 var(--key-edge),
+        0 12px 22px rgba(180, 90, 20, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .keycap.ctrl { transform: translateY(5px) rotate(-6deg); }
+    .keycap.shift { width: 76px; transform: translateY(-2px) rotate(-2.5deg); }
+    .keycap.key-b {
+      width: 74px;
+      height: 74px;
+      font-size: 24px;
+      color: #ffffff;
+      background: linear-gradient(155deg, #ff7024 0%, #e94a0c 100%);
+      box-shadow:
+        0 5px 0 #c23906,
+        0 14px 24px rgba(234, 88, 12, 0.34),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      transform: translateY(-5px) rotate(4.5deg);
+    }
+
+    .cursor-svg {
+      position: absolute;
+      right: -11px;
+      bottom: -14px;
+      width: 30px;
+      height: 30px;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Step 2 Browser Mockup */
+    .mini-browser {
+      width: 100%;
+      max-width: 270px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+      overflow: hidden;
+      font-size: 11px;
+    }
+
+    .mini-addr {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--subtle);
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .mini-bmbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mini-bm-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 0 3px var(--brand-ring);
+    }
+
+    .mini-arrow {
+      color: var(--brand);
+      font-weight: 750;
+    }
+
+    .mini-body {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .mini-fake-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--blue-soft);
+      color: var(--blue-text);
+      font-weight: 700;
+      opacity: 0.7;
+    }
+
+    /* Step 3 Pass Card Mockup */
+    .pass-card {
+      width: 100%;
+      max-width: 245px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--green-border);
+      box-shadow: 0 10px 24px rgba(22, 163, 74, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pass-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pass-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--green-text);
+    }
+
+    .pass-time {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-text);
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .pass-url {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pass-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green-text);
+    }
+
+    /* Step Card Body */
+    .step-body {
+      padding: 20px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .step-num.n1 { background: var(--brand-soft); color: var(--brand); }
+    .step-num.n2 { background: var(--blue-soft); color: var(--blue-text); }
+    .step-num.n3 { background: var(--green-soft); color: var(--green-text); }
+
+    .step-head h2 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .step-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      flex: 1;
     }
 
     .step-desc strong {
       color: var(--text);
-      font-weight: 700;
     }
 
-    .actions {
+    .step-actions {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 18px;
+      gap: 12px;
     }
 
     .bm-btn {
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      min-block-size: 46px;
-      padding: 0 22px;
-      border-radius: 14px;
+      gap: 7px;
+      min-block-size: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
       background: linear-gradient(180deg, #f56218 0%, #e74d0d 100%);
       color: #ffffff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 750;
       text-decoration: none;
       cursor: grab;
       user-select: none;
       box-shadow:
-        0 0 0 4px var(--brand-ring),
-        0 8px 18px rgba(234, 88, 12, 0.28);
-      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        0 0 0 3px var(--brand-ring),
+        0 6px 16px rgba(234, 88, 12, 0.26);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .bm-btn:hover {
       transform: translateY(-1px);
-      filter: brightness(1.03);
       box-shadow:
-        0 0 0 5px rgba(238, 86, 18, 0.3),
-        0 10px 22px rgba(234, 88, 12, 0.35);
+        0 0 0 4px rgba(238, 86, 18, 0.3),
+        0 9px 20px rgba(234, 88, 12, 0.34);
     }
 
     .bm-btn:active {
@@ -278,78 +832,266 @@
       transform: scale(0.98);
     }
 
-    .bm-btn:focus-visible,
-    .text-btn:focus-visible,
-    .chip-link:focus-visible,
-    .copy-button:focus-visible,
-    .dialog-close:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 3px;
-    }
-
     .grip-svg {
-      width: 15px;
-      height: 18px;
+      width: 14px;
+      height: 17px;
       opacity: 0.9;
       flex: none;
     }
 
-    .text-btn {
+    .text-action {
       background: transparent;
       border: none;
-      padding: 8px 6px;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 7px 8px;
       border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
       transition: color 0.15s ease, background-color 0.15s ease;
     }
 
-    .text-btn:hover {
+    .text-action:hover {
       color: var(--brand);
-      background: var(--subtle-bg);
+      background: var(--subtle);
     }
 
-    .quick-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 0 4px;
-    }
-
-    .chip-link {
+    .pill-action {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 8px 13px;
+      min-block-size: 38px;
+      padding: 0 14px;
       border-radius: 11px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 650;
       text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .pill-action:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--surface);
+    }
+
+    /* Deploy Grid (Tab 2) */
+    .deploy-intro {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .deploy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .deploy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .deploy-card {
+      padding: 18px 20px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .deploy-card h3 {
+      margin: 0 0 5px;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .deploy-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .deploy-card p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .deploy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--surface);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      width: fit-content;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .deploy-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .deploy-btn.cf {
+      background: #f38020;
+      color: #ffffff;
+    }
+
+    .deploy-btn.netlify {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* Source / Tech Tab (Tab 3) */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .tech-grid { grid-template-columns: 1fr; }
+    }
+
+    .tech-item {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+    }
+
+    .tech-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13.5px;
+    }
+
+    .tech-item span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .code-view {
+      margin: 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Copy Button & Live Tip */
+    .copy-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-inline-size: 28px;
+      min-block-size: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
 
-    .chip-link:hover {
+    .copy-button:hover {
       border-color: var(--brand);
       color: var(--brand);
     }
 
-    /* Native modal dialog */
+    .copy-button svg {
+      width: 14px;
+      height: 14px;
+      flex: none;
+    }
+
+    .copy-button .icon-check { display: none; }
+    .copy-button[data-copied] { border-color: #16a34a; color: #16a34a; }
+    .copy-button[data-copied] .icon-copy { display: none; }
+    .copy-button[data-copied] .icon-check { display: block; }
+    .copy-button[data-failed] { border-color: var(--brand); color: var(--brand); }
+
+    .tip {
+      position: absolute;
+      inset-block-end: calc(100% + 6px);
+      inset-inline-start: 50%;
+      transform: translate(-50%, 3px);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--surface);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Native Modal Dialog */
     dialog {
-      width: min(520px, calc(100vw - 28px));
+      width: min(560px, calc(100vw - 28px));
       max-height: calc(100dvh - 36px);
       padding: 0;
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       border-radius: 20px;
-      background: var(--card-bg);
+      background: var(--surface);
       color: var(--text);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
       overflow: hidden;
     }
 
@@ -364,7 +1106,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 18px 20px 14px;
-      border-bottom: 1px solid var(--card-border);
+      border-bottom: 1px solid var(--border);
     }
 
     .dialog-head h2 {
@@ -378,16 +1120,14 @@
       min-block-size: 32px;
       border: none;
       border-radius: 9px;
-      background: var(--subtle-bg);
+      background: var(--subtle);
       color: var(--muted);
       font-size: 20px;
       line-height: 1;
       cursor: pointer;
     }
 
-    .dialog-close:hover {
-      color: var(--text);
-    }
+    .dialog-close:hover { color: var(--text); }
 
     .dialog-body {
       padding: 18px 20px 22px;
@@ -395,15 +1135,15 @@
       max-height: calc(100dvh - 110px);
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      font-size: 14px;
+      gap: 14px;
+      font-size: 13.5px;
     }
 
     .method-box {
       padding: 14px 16px;
       border-radius: 14px;
-      background: var(--subtle-bg);
-      border: 1px solid var(--card-border);
+      background: var(--subtle);
+      border: 1px solid var(--border);
     }
 
     .method-box h3 {
@@ -442,85 +1182,6 @@
       box-shadow: 0 4px 12px rgba(234, 88, 12, 0.22);
     }
 
-    .copy-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .copy-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-inline-size: 28px;
-      min-block-size: 34px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 650;
-      cursor: pointer;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .copy-button:hover {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
-    .copy-button svg {
-      width: 14px;
-      height: 14px;
-      flex: none;
-    }
-
-    .copy-button .icon-check {
-      display: none;
-    }
-
-    .copy-button[data-copied] {
-      border-color: #16a34a;
-      color: #16a34a;
-    }
-
-    .copy-button[data-copied] .icon-copy {
-      display: none;
-    }
-
-    .copy-button[data-copied] .icon-check {
-      display: block;
-    }
-
-    .copy-button[data-failed] {
-      border-color: var(--brand);
-      color: var(--brand);
-    }
-
-    .tip {
-      position: absolute;
-      inset-block-end: calc(100% + 6px);
-      inset-inline-start: 50%;
-      transform: translate(-50%, 3px);
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: var(--text);
-      color: var(--card-bg);
-      font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-    }
-
-    .copy-button[data-copied] + .tip,
-    .copy-button[data-failed] + .tip {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
-
     .sr-only-field {
       position: fixed;
       inset-inline-start: -9999px;
@@ -530,34 +1191,23 @@
       pointer-events: none;
     }
 
-    details.source-box {
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      padding: 10px 14px;
-      background: var(--card-bg);
-    }
-
-    details.source-box summary {
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 650;
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
       color: var(--muted);
+      padding-top: 4px;
     }
 
-    details.source-box pre {
-      margin: 10px 0 0;
-      padding: 10px;
-      border-radius: 8px;
-      background: var(--subtle-bg);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-      max-height: 160px;
+    .footer a {
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    /* Click-warning toast */
+    .footer a:hover {
+      color: var(--brand);
+    }
+
     .toast {
       position: fixed;
       top: 22px;
@@ -566,7 +1216,7 @@
       padding: 10px 18px;
       border-radius: 12px;
       background: var(--text);
-      color: var(--card-bg);
+      color: var(--surface);
       font-size: 13.5px;
       font-weight: 600;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
@@ -583,11 +1233,13 @@
       transform: translate(-50%, 0);
     }
 
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .bm-btn,
-      .tip,
-      .toast,
-      .keycap {
+      .bm-btn, .tip, .toast, .step-card, .deploy-btn {
         transition: opacity 0.12s ease;
         transform: none;
       }
@@ -595,96 +1247,292 @@
   </style>
 </head>
 <body>
-  <main class="shell">
-    <section class="card" aria-labelledby="step-title">
-      <div class="hero" aria-hidden="true">
-        <div class="keycap ctrl">Ctrl</div>
-        <div class="keycap shift">Shift</div>
-        <div class="keycap key-b">
-          B
-          <svg class="cursor-svg" viewBox="0 0 28 28">
-            <path d="M5 3.5L23 13.2L15.2 15.6L11.8 23.5L5 3.5Z" fill="#18181b" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
+        </span>
+        <span class="brand-title">SheerID 一键提取</span>
+        <span class="brand-pill">纯本地 · 零上传</span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-btn" commandfor="install-dialog" command="show-modal">获取提取书签</button>
+        <button type="button" id="theme-toggle" class="nav-btn" aria-label="切换深浅色主题">暗黑</button>
+        <button type="button" id="jump-deploy-btn" class="nav-btn primary">一键部署 ↗</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Local Link Inspector Card -->
+    <section class="panel inspector" aria-labelledby="inspector-heading">
+      <div class="inspector-head">
+        <div>
+          <h1 id="inspector-heading">SheerID 链接提取与本地检测</h1>
+          <p class="inspector-sub">把下方橙色按钮拖入书签栏，在学生页点击即可 1 秒抓取链接；粘贴到这里可立即离线校验链接格式与 Verification ID。</p>
         </div>
       </div>
 
-      <div class="card-body">
-        <div class="step-row">
-          <span class="step-badge">01</span>
-          <h1 id="step-title" class="step-title">拖入书签栏</h1>
-        </div>
-        <p class="step-desc">
-          Chrome 或 Edge 按 <strong>Ctrl + Shift + B</strong> 显示书签栏，再把下方橙色按钮拖进去。Mac 用 <strong>⌘ + Shift + B</strong>。
-        </p>
-
-        <div class="actions">
-          <a
-            id="bookmarklet-main"
-            class="bm-btn"
-            draggable="true"
-            href="javascript:void((function%20sheeridExtractBookmarkletFn()%20%7B%20try%20%7B%20var%20u%20%3D%20''%3B%20var%20valid%20%3D%20function(s)%20%7B%20return%20typeof%20s%20%3D%3D%3D%20'string'%20%26%26%20%2F%5Ehttps%3F%3A%5C%2F%5C%2F(%3F%3A%5Ba-z0-9-%5D%2B%5C.)*sheerid%5C.com%5C%2F%2Fi.test(s)%20%26%26%20%2FverificationId%3D%5B0-9a-f%5D%7B20%2C%7D%2Fi.test(s)%3B%20%7D%3B%20var%20clean%20%3D%20function(s)%20%7B%20return%20String(s%20%7C%7C%20'')%20.replace(%2F%5C%5Cu002f%7C%5C%5Cx2f%7C%5C%5C%5C%2F%2Fgi%2C%20'%2F')%20.replace(%2F%5C%5Cu003f%7C%5C%5Cx3f%2Fgi%2C%20'%3F')%20.replace(%2F%5C%5Cu003d%7C%5C%5Cx3d%2Fgi%2C%20'%3D')%20.replace(%2F%5C%5Cu0026%7C%5C%5Cx26%7C%26amp%3B%7C%26%2338%3B%7C%26%23x26%3B%2Fgi%2C%20'%26')%20.replace(%2F%5B%5C%5C%22'%5C%5D%5C%7D%2C%3B%5D%2B%24%2Fg%2C%20'')%3B%20%7D%3B%20if%20(%2F(%3F%3A%5E%7C%5C.)sheerid%5C.com%24%2Fi.test(location.hostname)%20%26%26%20valid(location.href))%20%7B%20u%20%3D%20location.href%3B%20%7D%20var%20shadowHtml%20%3D%20%5B%5D%3B%20if%20(!u)%20%7B%20var%20scanRoot%20%3D%20function(root)%20%7B%20if%20(!root%20%7C%7C%20u)%20return%3B%20var%20els%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('a%5Bhref*%3D%22sheerid.com%2Fverify%2F%22%5D%2Ciframe%5Bsrc*%3D%22sheerid.com%2Fverify%2F%22%5D')%20%3A%20%5B%5D%3B%20for%20(var%20k%20%3D%200%3B%20k%20%3C%20els.length%20%26%26%20!u%3B%20k%2B%2B)%20%7B%20var%20cand%20%3D%20els%5Bk%5D.href%20%7C%7C%20els%5Bk%5D.src%20%7C%7C%20''%3B%20if%20(valid(cand))%20%7B%20u%20%3D%20cand%3B%20return%3B%20%7D%20%7D%20var%20all%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('*')%20%3A%20%5B%5D%3B%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20all.length%20%26%26%20!u%3B%20i%2B%2B)%20%7B%20if%20(all%5Bi%5D.shadowRoot)%20%7B%20if%20(all%5Bi%5D.shadowRoot.innerHTML)%20shadowHtml.push(all%5Bi%5D.shadowRoot.innerHTML)%3B%20scanRoot(all%5Bi%5D.shadowRoot)%3B%20%7D%20%7D%20%7D%3B%20scanRoot(document)%3B%20%7D%20if%20(!u)%20%7B%20var%20sources%20%3D%20%5Bdocument.documentElement%20%3F%20document.documentElement.innerHTML%20%3A%20''%5D.concat(shadowHtml)%3B%20var%20directRe%20%3D%20%2F(https%3F%3A(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%7B2%7D(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)verify(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%5B0-9a-f%5D%7B20%2C%7D(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%3F(%3F%3A%5C%3F%7C%5C%5Cu003f%7C%5C%5Cx3f)%5B%5E%5Cs%22'%3C%3E%60%5D%2B)%2Fgi%3B%20var%20encStrictRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%26%5D%2B%2Fgi%3B%20var%20encBroadRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%5D%2B%2Fgi%3B%20for%20(var%20sIdx%20%3D%200%3B%20sIdx%20%3C%20sources.length%20%26%26%20!u%3B%20sIdx%2B%2B)%20%7B%20var%20html%20%3D%20sources%5BsIdx%5D%3B%20if%20(!html)%20continue%3B%20directRe.lastIndex%20%3D%200%3B%20var%20m%3B%20while%20((m%20%3D%20directRe.exec(html))%20!%3D%3D%20null)%20%7B%20var%20c1%20%3D%20clean(m%5B1%5D)%3B%20if%20(valid(c1))%20%7B%20u%20%3D%20c1%3B%20break%3B%20%7D%20%7D%20if%20(!u)%20%7B%20encStrictRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encStrictRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c2%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c2))%20%7B%20u%20%3D%20c2%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20if%20(!u)%20%7B%20encBroadRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encBroadRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c3%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c3))%20%7B%20u%20%3D%20c3%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20%7D%20%7D%20if%20(!u%20%26%26%20window.performance%20%26%26%20performance.getEntriesByType)%20%7B%20var%20ents%20%3D%20performance.getEntriesByType('resource')%20%7C%7C%20%5B%5D%3B%20for%20(var%20j%20%3D%20ents.length%20-%201%3B%20j%20%3E%3D%200%3B%20j--)%20%7B%20if%20(%2Fsheerid%5C.com%5C%2Fverify%5C%2F%2Fi.test(ents%5Bj%5D.name)%20%26%26%20valid(ents%5Bj%5D.name))%20%7B%20u%20%3D%20ents%5Bj%5D.name%3B%20break%3B%20%7D%20%7D%20%7D%20if%20(!valid(u))%20%7B%20alert('%E2%9D%8C%20%E6%9C%AA%E6%89%BE%E5%88%B0%20SheerID%20%E9%AA%8C%E8%AF%81%E9%93%BE%E6%8E%A5%EF%BC%81%E8%AF%B7%E5%85%88%E6%89%93%E5%BC%80%20Google%20One%20%E5%AD%A6%E7%94%9F%E4%BC%98%E6%83%A0%E9%A1%B5%E9%9D%A2%E5%B9%B6%E7%AD%89%E5%BE%85%E3%80%8C%E9%AA%8C%E8%AF%81%E5%AD%A6%E7%94%9F%E8%B5%84%E6%A0%BC%20%2F%20Get%20student%20discounts%E3%80%8D%E6%8C%89%E9%92%AE%E5%87%BA%E7%8E%B0%E5%90%8E%E5%86%8D%E7%82%B9%E4%B9%A6%E7%AD%BE%E3%80%82')%3B%20return%3B%20%7D%20var%20ok%20%3D%20function()%20%7B%20alert('%F0%9F%8E%89%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%E5%B9%B6%E5%B7%B2%E5%A4%8D%E5%88%B6%E5%88%B0%E5%89%AA%E8%B4%B4%E6%9D%BF%EF%BC%81%5Cn%5Cn'%20%2B%20u)%3B%20%7D%3B%20var%20fb%20%3D%20function()%20%7B%20var%20t%20%3D%20document.createElement('textarea')%3B%20t.value%20%3D%20u%3B%20t.setAttribute('readonly'%2C%20'')%3B%20t.style.cssText%20%3D%20'position%3Afixed%3Btop%3A0%3Bleft%3A0%3Bopacity%3A0'%3B%20document.body.appendChild(t)%3B%20t.select()%3B%20var%20c%20%3D%20false%3B%20try%20%7B%20c%20%3D%20document.execCommand('copy')%3B%20%7D%20catch%20(_)%20%7B%7D%20t.remove()%3B%20if%20(c)%20ok()%3B%20else%20prompt('%E2%9C%85%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%EF%BC%81%E8%AF%B7%E6%8C%89%20Ctrl%2BC%20%E5%A4%8D%E5%88%B6%EF%BC%9A'%2C%20u)%3B%20%7D%3B%20if%20(navigator.clipboard%20%26%26%20window.isSecureContext)%20%7B%20navigator.clipboard.writeText(u).then(ok).catch(fb)%3B%20%7D%20else%20%7B%20fb()%3B%20%7D%20%7D%20catch%20(e)%20%7B%20alert('%E2%9D%8C%20%E6%8F%90%E5%8F%96%E5%87%BA%E9%94%99%EF%BC%9A'%20%2B%20(e%20%26%26%20e.message%20%3F%20e.message%20%3A%20e))%3B%20%7D%20%7D)());"
+      <form id="inspect-form" class="inspector-form" novalidate>
+        <div class="input-wrap">
+          <input
+            id="sheerid-input"
+            class="url-input"
+            type="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="粘贴提取到的 SheerID 链接（如 https://services.sheerid.com/verify/...）"
           >
-            <svg class="grip-svg" viewBox="0 0 12 18" aria-hidden="true">
-              <circle cx="3" cy="3" r="1.4" fill="currentColor"/>
-              <circle cx="9" cy="3" r="1.4" fill="currentColor"/>
-              <circle cx="3" cy="9" r="1.4" fill="currentColor"/>
-              <circle cx="9" cy="9" r="1.4" fill="currentColor"/>
-              <circle cx="3" cy="15" r="1.4" fill="currentColor"/>
-              <circle cx="9" cy="15" r="1.4" fill="currentColor"/>
-            </svg>
-            <span>一键提取</span>
-          </a>
-
-          <button
-            type="button"
-            id="open-guide-btn"
-            class="text-btn"
-            commandfor="install-dialog"
-            command="show-modal"
-          >
-            安装说明
-          </button>
+          <button type="button" id="paste-btn" class="inline-btn">粘贴</button>
+          <button type="button" id="clear-input-btn" class="inline-btn" hidden>清空</button>
         </div>
+        <button type="submit" class="submit-btn">立即检测 →</button>
+      </form>
+
+      <div id="inspect-result" class="inspect-result" role="status" aria-live="polite" hidden>
+        <div id="inspect-title" class="inspect-title"></div>
+        <div id="inspect-meta" class="inspect-meta"></div>
       </div>
     </section>
 
-    <nav class="quick-bar" aria-label="常用页面">
-      <a class="chip-link" href="https://one.google.com/ai-student?plans=1,2" target="_blank" rel="noopener noreferrer">
-        打开 Google One 学生页 ↗
-      </a>
-      <a class="chip-link" href="https://myaccount.google.com/language" target="_blank" rel="noopener noreferrer">
-        切换英文语言 ↗
-      </a>
-    </nav>
+    <!-- Main Tabbed Panel (Matching Original Site Layout) -->
+    <section class="panel" aria-label="功能与教程">
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="true">图文教程</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-deploy" aria-controls="panel-deploy" aria-selected="false">一键部署</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="false">提取原理 &amp; 源码</button>
+      </div>
+
+      <!-- Tab 1: 图文教程 -->
+      <div id="panel-guide" class="tab-panel" role="tabpanel" aria-labelledby="tab-guide">
+        <div class="steps-grid">
+          <!-- Step 01 -->
+          <article class="step-card">
+            <div class="step-banner s1" aria-hidden="true">
+              <div class="keycap ctrl">Ctrl</div>
+              <div class="keycap shift">Shift</div>
+              <div class="keycap key-b">
+                B
+                <svg class="cursor-svg" viewBox="0 0 28 28">
+                  <path d="M5 3.5L23 13.2L15.2 15.6L11.8 23.5L5 3.5Z" fill="#18181b" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="step-body">
+              <div class="step-head">
+                <span class="step-num n1">01</span>
+                <h2>拖入书签栏</h2>
+              </div>
+              <p class="step-desc">
+                Chrome 或 Edge 按 <strong>Ctrl + Shift + B</strong> 显示书签栏，再把下方橙色按钮拖进去。Mac 用 <strong>⌘ + Shift + B</strong>。
+              </p>
+              <div class="step-actions">
+                <a
+                  id="bookmarklet-main"
+                  class="bm-btn"
+                  draggable="true"
+                  href="javascript:void((function%20sheeridExtractBookmarkletFn()%20%7B%20try%20%7B%20var%20u%20%3D%20''%3B%20var%20valid%20%3D%20function(s)%20%7B%20return%20typeof%20s%20%3D%3D%3D%20'string'%20%26%26%20%2F%5Ehttps%3F%3A%5C%2F%5C%2F(%3F%3A%5Ba-z0-9-%5D%2B%5C.)*sheerid%5C.com%5C%2F%2Fi.test(s)%20%26%26%20%2FverificationId%3D%5B0-9a-f%5D%7B20%2C%7D%2Fi.test(s)%3B%20%7D%3B%20var%20clean%20%3D%20function(s)%20%7B%20return%20String(s%20%7C%7C%20'')%20.replace(%2F%5C%5Cu002f%7C%5C%5Cx2f%7C%5C%5C%5C%2F%2Fgi%2C%20'%2F')%20.replace(%2F%5C%5Cu003f%7C%5C%5Cx3f%2Fgi%2C%20'%3F')%20.replace(%2F%5C%5Cu003d%7C%5C%5Cx3d%2Fgi%2C%20'%3D')%20.replace(%2F%5C%5Cu0026%7C%5C%5Cx26%7C%26amp%3B%7C%26%2338%3B%7C%26%23x26%3B%2Fgi%2C%20'%26')%20.replace(%2F%5B%5C%5C%22'%5C%5D%5C%7D%2C%3B%5D%2B%24%2Fg%2C%20'')%3B%20%7D%3B%20if%20(%2F(%3F%3A%5E%7C%5C.)sheerid%5C.com%24%2Fi.test(location.hostname)%20%26%26%20valid(location.href))%20%7B%20u%20%3D%20location.href%3B%20%7D%20var%20shadowHtml%20%3D%20%5B%5D%3B%20if%20(!u)%20%7B%20var%20scanRoot%20%3D%20function(root)%20%7B%20if%20(!root%20%7C%7C%20u)%20return%3B%20var%20els%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('a%5Bhref*%3D%22sheerid.com%2Fverify%2F%22%5D%2Ciframe%5Bsrc*%3D%22sheerid.com%2Fverify%2F%22%5D')%20%3A%20%5B%5D%3B%20for%20(var%20k%20%3D%200%3B%20k%20%3C%20els.length%20%26%26%20!u%3B%20k%2B%2B)%20%7B%20var%20cand%20%3D%20els%5Bk%5D.href%20%7C%7C%20els%5Bk%5D.src%20%7C%7C%20''%3B%20if%20(valid(cand))%20%7B%20u%20%3D%20cand%3B%20return%3B%20%7D%20%7D%20var%20all%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('*')%20%3A%20%5B%5D%3B%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20all.length%20%26%26%20!u%3B%20i%2B%2B)%20%7B%20if%20(all%5Bi%5D.shadowRoot)%20%7B%20if%20(all%5Bi%5D.shadowRoot.innerHTML)%20shadowHtml.push(all%5Bi%5D.shadowRoot.innerHTML)%3B%20scanRoot(all%5Bi%5D.shadowRoot)%3B%20%7D%20%7D%20%7D%3B%20scanRoot(document)%3B%20%7D%20if%20(!u)%20%7B%20var%20sources%20%3D%20%5Bdocument.documentElement%20%3F%20document.documentElement.innerHTML%20%3A%20''%5D.concat(shadowHtml)%3B%20var%20directRe%20%3D%20%2F(https%3F%3A(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%7B2%7D(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)verify(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%5B0-9a-f%5D%7B20%2C%7D(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%3F(%3F%3A%5C%3F%7C%5C%5Cu003f%7C%5C%5Cx3f)%5B%5E%5Cs%22'%3C%3E%60%5D%2B)%2Fgi%3B%20var%20encStrictRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%26%5D%2B%2Fgi%3B%20var%20encBroadRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%5D%2B%2Fgi%3B%20for%20(var%20sIdx%20%3D%200%3B%20sIdx%20%3C%20sources.length%20%26%26%20!u%3B%20sIdx%2B%2B)%20%7B%20var%20html%20%3D%20sources%5BsIdx%5D%3B%20if%20(!html)%20continue%3B%20directRe.lastIndex%20%3D%200%3B%20var%20m%3B%20while%20((m%20%3D%20directRe.exec(html))%20!%3D%3D%20null)%20%7B%20var%20c1%20%3D%20clean(m%5B1%5D)%3B%20if%20(valid(c1))%20%7B%20u%20%3D%20c1%3B%20break%3B%20%7D%20%7D%20if%20(!u)%20%7B%20encStrictRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encStrictRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c2%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c2))%20%7B%20u%20%3D%20c2%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20if%20(!u)%20%7B%20encBroadRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encBroadRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c3%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c3))%20%7B%20u%20%3D%20c3%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20%7D%20%7D%20if%20(!u%20%26%26%20window.performance%20%26%26%20performance.getEntriesByType)%20%7B%20var%20ents%20%3D%20performance.getEntriesByType('resource')%20%7C%7C%20%5B%5D%3B%20for%20(var%20j%20%3D%20ents.length%20-%201%3B%20j%20%3E%3D%200%3B%20j--)%20%7B%20if%20(%2Fsheerid%5C.com%5C%2Fverify%5C%2F%2Fi.test(ents%5Bj%5D.name)%20%26%26%20valid(ents%5Bj%5D.name))%20%7B%20u%20%3D%20ents%5Bj%5D.name%3B%20break%3B%20%7D%20%7D%20%7D%20if%20(!valid(u))%20%7B%20alert('%E2%9D%8C%20%E6%9C%AA%E6%89%BE%E5%88%B0%20SheerID%20%E9%AA%8C%E8%AF%81%E9%93%BE%E6%8E%A5%EF%BC%81%E8%AF%B7%E5%85%88%E6%89%93%E5%BC%80%20Google%20One%20%E5%AD%A6%E7%94%9F%E4%BC%98%E6%83%A0%E9%A1%B5%E9%9D%A2%E5%B9%B6%E7%AD%89%E5%BE%85%E3%80%8C%E9%AA%8C%E8%AF%81%E5%AD%A6%E7%94%9F%E8%B5%84%E6%A0%BC%20%2F%20Get%20student%20discounts%E3%80%8D%E6%8C%89%E9%92%AE%E5%87%BA%E7%8E%B0%E5%90%8E%E5%86%8D%E7%82%B9%E4%B9%A6%E7%AD%BE%E3%80%82')%3B%20return%3B%20%7D%20var%20ok%20%3D%20function()%20%7B%20alert('%F0%9F%8E%89%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%E5%B9%B6%E5%B7%B2%E5%A4%8D%E5%88%B6%E5%88%B0%E5%89%AA%E8%B4%B4%E6%9D%BF%EF%BC%81%5Cn%5Cn'%20%2B%20u)%3B%20%7D%3B%20var%20fb%20%3D%20function()%20%7B%20var%20t%20%3D%20document.createElement('textarea')%3B%20t.value%20%3D%20u%3B%20t.setAttribute('readonly'%2C%20'')%3B%20t.style.cssText%20%3D%20'position%3Afixed%3Btop%3A0%3Bleft%3A0%3Bopacity%3A0'%3B%20document.body.appendChild(t)%3B%20t.select()%3B%20var%20c%20%3D%20false%3B%20try%20%7B%20c%20%3D%20document.execCommand('copy')%3B%20%7D%20catch%20(_)%20%7B%7D%20t.remove()%3B%20if%20(c)%20ok()%3B%20else%20prompt('%E2%9C%85%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%EF%BC%81%E8%AF%B7%E6%8C%89%20Ctrl%2BC%20%E5%A4%8D%E5%88%B6%EF%BC%9A'%2C%20u)%3B%20%7D%3B%20if%20(navigator.clipboard%20%26%26%20window.isSecureContext)%20%7B%20navigator.clipboard.writeText(u).then(ok).catch(fb)%3B%20%7D%20else%20%7B%20fb()%3B%20%7D%20%7D%20catch%20(e)%20%7B%20alert('%E2%9D%8C%20%E6%8F%90%E5%8F%96%E5%87%BA%E9%94%99%EF%BC%9A'%20%2B%20(e%20%26%26%20e.message%20%3F%20e.message%20%3A%20e))%3B%20%7D%20%7D)());"
+                >
+                  <svg class="grip-svg" viewBox="0 0 12 18" aria-hidden="true">
+                    <circle cx="3" cy="3" r="1.4" fill="currentColor"/>
+                    <circle cx="9" cy="3" r="1.4" fill="currentColor"/>
+                    <circle cx="3" cy="9" r="1.4" fill="currentColor"/>
+                    <circle cx="9" cy="9" r="1.4" fill="currentColor"/>
+                    <circle cx="3" cy="15" r="1.4" fill="currentColor"/>
+                    <circle cx="9" cy="15" r="1.4" fill="currentColor"/>
+                  </svg>
+                  <span>一键提取</span>
+                </a>
+                <button type="button" class="text-action" commandfor="install-dialog" command="show-modal">安装说明</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Step 02 -->
+          <article class="step-card">
+            <div class="step-banner s2" aria-hidden="true">
+              <div class="mini-browser">
+                <div class="mini-addr">
+                  <span class="mini-dots"><i></i><i></i><i></i></span>
+                  <span>one.google.com</span>
+                </div>
+                <div class="mini-bmbar">
+                  <span class="mini-bm-pill">一键提取</span>
+                  <span class="mini-arrow">← 点书签</span>
+                </div>
+                <div class="mini-body">
+                  <span>Get student discounts</span>
+                  <span class="mini-fake-btn">Verify</span>
+                </div>
+              </div>
+            </div>
+            <div class="step-body">
+              <div class="step-head">
+                <span class="step-num n2">02</span>
+                <h2>在学生页点书签</h2>
+              </div>
+              <p class="step-desc">
+                看到 <strong>Get student discounts</strong> 或「验证学生资格」后，点书签栏的「一键提取」。<strong>别点网页里的蓝色按钮</strong>。
+              </p>
+              <div class="step-actions">
+                <a class="pill-action" href="https://one.google.com/ai-student?plans=1,2" target="_blank" rel="noopener noreferrer">打开学生页 ↗</a>
+                <a class="text-action" href="https://myaccount.google.com/language" target="_blank" rel="noopener noreferrer">切换英文 ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Step 03 -->
+          <article class="step-card">
+            <div class="step-banner s3" aria-hidden="true">
+              <div class="pass-card">
+                <div class="pass-top">
+                  <span class="pass-label">STUDENT PASS</span>
+                  <span class="pass-time">10 分钟内有效</span>
+                </div>
+                <div class="pass-url">services.sheerid.com/verify/...?verificationId=</div>
+                <div class="pass-status">✓ 已自动复制到剪贴板</div>
+              </div>
+            </div>
+            <div class="step-body">
+              <div class="step-head">
+                <span class="step-num n3">03</span>
+                <h2>检测并使用</h2>
+              </div>
+              <p class="step-desc">
+                弹窗提示提取成功后链接已自动复制，可点击下方按钮立刻在本地校验 <strong>verificationId</strong> 格式是否完整。
+              </p>
+              <div class="step-actions">
+                <button type="button" id="step3-paste-btn" class="pill-action">粘贴检测链接 ↑</button>
+                <button type="button" id="step3-deploy-btn" class="text-action">一键部署同款 →</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Tab 2: 一键部署 -->
+      <div id="panel-deploy" class="tab-panel" role="tabpanel" aria-labelledby="tab-deploy" hidden>
+        <p class="deploy-intro">
+          本项目为纯静态零依赖单页应用，已内置 <code>vercel.json</code>、<code>wrangler.jsonc</code>、<code>netlify.toml</code> 与 GitHub Pages 工作流，点击下方任意平台按钮即可 30 秒部署成你自己的独立网址并绑定自定义域名：
+        </p>
+        <div class="deploy-grid">
+          <article class="deploy-card">
+            <div>
+              <h3>Vercel 一键部署 <span class="deploy-tag">推荐 · 免费 HTTPS</span></h3>
+              <p>点击按钮自动克隆仓库并部署到 Vercel，支持一键绑定自定义域名与自动更新。</p>
+            </div>
+            <a class="deploy-btn" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJW91488%2Fsheerid-extractor&amp;project-name=sheerid-extractor&amp;repository-name=sheerid-extractor" target="_blank" rel="noopener noreferrer">▲ Deploy with Vercel ↗</a>
+          </article>
+
+          <article class="deploy-card">
+            <div>
+              <h3>Cloudflare 一键部署 <span class="deploy-tag">国内访问快</span></h3>
+              <p>基于 Cloudflare Workers Static Assets 全球边缘节点托管，免费额度极高。</p>
+            </div>
+            <a class="deploy-btn cf" href="https://deploy.workers.cloudflare.com/?url=https://github.com/JW91488/sheerid-extractor" target="_blank" rel="noopener noreferrer">☁ Deploy to Cloudflare ↗</a>
+          </article>
+
+          <article class="deploy-card">
+            <div>
+              <h3>Netlify 一键部署 <span class="deploy-tag">零配置</span></h3>
+              <p>免写构建命令，关联 GitHub 后即可生成独立 <code>*.netlify.app</code> 网址。</p>
+            </div>
+            <a class="deploy-btn netlify" href="https://app.netlify.com/start/deploy?repository=https://github.com/JW91488/sheerid-extractor" target="_blank" rel="noopener noreferrer">◆ Deploy to Netlify ↗</a>
+          </article>
+
+          <article class="deploy-card">
+            <div>
+              <h3>GitHub Pages 部署 <span class="deploy-tag">永久免费</span></h3>
+              <p>Fork 仓库后在 Settings → Pages 中开启 <code>main</code> 分支即可自动发布。</p>
+            </div>
+            <a class="deploy-btn" href="https://github.com/JW91488/sheerid-extractor/fork" target="_blank" rel="noopener noreferrer">⑂ Fork 仓库部署 ↗</a>
+          </article>
+        </div>
+      </div>
+
+      <!-- Tab 3: 提取原理 & 源码 -->
+      <div id="panel-source" class="tab-panel" role="tabpanel" aria-labelledby="tab-source" hidden>
+        <div class="tech-grid">
+          <div class="tech-item">
+            <strong>1. 地址栏直接识别</strong>
+            <span>若当前位于 <code>*.sheerid.com</code> 且 URL 包含 20+ 位十六进制 <code>verificationId</code>，直接返回。</span>
+          </div>
+          <div class="tech-item">
+            <strong>2. DOM 与 Shadow DOM 全量扫描</strong>
+            <span>遍历页面与所有开放 Shadow DOM 内的 <code>a[href]</code> 和 <code>iframe[src]</code>，不漏检。</span>
+          </div>
+          <div class="tech-item">
+            <strong>3. 转义与编码源码解析</strong>
+            <span>自动还原 HTML/JSON 里的 <code>\u002f</code>、<code>\/</code>、<code>&amp;amp;</code> 以及跳转包装中的 URL 编码链接。</span>
+          </div>
+          <div class="tech-item">
+            <strong>4. 资源加载记录回溯</strong>
+            <span>倒序检查 <code>performance.getEntriesByType('resource')</code>，优先取最新加载的 SheerID 验证链接。</span>
+          </div>
+        </div>
+
+        <div class="code-toolbar">
+          <span class="copy-wrap">
+            <button type="button" class="copy-button" command="--copy" commandfor="bm-uri-source">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>复制书签代码 (javascript:)</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+
+          <span class="copy-wrap">
+            <button type="button" class="copy-button" command="--copy" commandfor="console-script-source">
+              <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <svg class="icon-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>复制 F12 控制台脚本</span>
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+
+        <pre class="code-view">(function sheeridExtractBookmarkletFn() { try { var u = ''; var valid = function(s) { return typeof s === 'string' &amp;&amp; /^https?:\/\/(?:[a-z0-9-]+\.)*sheerid\.com\//i.test(s) &amp;&amp; /verificationId=[0-9a-f]{20,}/i.test(s); }; var clean = function(s) { return String(s || '') .replace(/\\u002f|\\x2f|\\\//gi, '/') .replace(/\\u003f|\\x3f/gi, '?') .replace(/\\u003d|\\x3d/gi, '=') .replace(/\\u0026|\\x26|&amp;amp;|&amp;#38;|&amp;#x26;/gi, '&amp;') .replace(/[\\&quot;'\]\},;]+$/g, ''); }; if (/(?:^|\.)sheerid\.com$/i.test(location.hostname) &amp;&amp; valid(location.href)) { u = location.href; } var shadowHtml = []; if (!u) { var scanRoot = function(root) { if (!root || u) return; var els = root.querySelectorAll ? root.querySelectorAll('a[href*=&quot;sheerid.com/verify/&quot;],iframe[src*=&quot;sheerid.com/verify/&quot;]') : []; for (var k = 0; k &lt; els.length &amp;&amp; !u; k++) { var cand = els[k].href || els[k].src || ''; if (valid(cand)) { u = cand; return; } } var all = root.querySelectorAll ? root.querySelectorAll('*') : []; for (var i = 0; i &lt; all.length &amp;&amp; !u; i++) { if (all[i].shadowRoot) { if (all[i].shadowRoot.innerHTML) shadowHtml.push(all[i].shadowRoot.innerHTML); scanRoot(all[i].shadowRoot); } } }; scanRoot(document); } if (!u) { var sources = [document.documentElement ? document.documentElement.innerHTML : ''].concat(shadowHtml); var directRe = /(https?:(?:\\\/|\/|\\u002f|\\x2f){2}(?:services|my)\.sheerid\.com(?:\\\/|\/|\\u002f|\\x2f)verify(?:\\\/|\/|\\u002f|\\x2f)[0-9a-f]{20,}(?:\\\/|\/|\\u002f|\\x2f)?(?:\?|\\u003f|\\x3f)[^\s&quot;'&lt;&gt;`]+)/gi; var encStrictRe = /https%3A%2F%2F(?:services|my)\.sheerid\.com%2Fverify%2F[^&quot;'\s&lt;&gt;`&amp;]+/gi; var encBroadRe = /https%3A%2F%2F(?:services|my)\.sheerid\.com%2Fverify%2F[^&quot;'\s&lt;&gt;`]+/gi; for (var sIdx = 0; sIdx &lt; sources.length &amp;&amp; !u; sIdx++) { var html = sources[sIdx]; if (!html) continue; directRe.lastIndex = 0; var m; while ((m = directRe.exec(html)) !== null) { var c1 = clean(m[1]); if (valid(c1)) { u = c1; break; } } if (!u) { encStrictRe.lastIndex = 0; while ((m = encStrictRe.exec(html)) !== null) { try { var c2 = clean(decodeURIComponent(m[0])); if (valid(c2)) { u = c2; break; } } catch (_) {} } } if (!u) { encBroadRe.lastIndex = 0; while ((m = encBroadRe.exec(html)) !== null) { try { var c3 = clean(decodeURIComponent(m[0])); if (valid(c3)) { u = c3; break; } } catch (_) {} } } } } if (!u &amp;&amp; window.performance &amp;&amp; performance.getEntriesByType) { var ents = performance.getEntriesByType('resource') || []; for (var j = ents.length - 1; j &gt;= 0; j--) { if (/sheerid\.com\/verify\//i.test(ents[j].name) &amp;&amp; valid(ents[j].name)) { u = ents[j].name; break; } } } if (!valid(u)) { alert('❌ 未找到 SheerID 验证链接！请先打开 Google One 学生优惠页面并等待「验证学生资格 / Get student discounts」按钮出现后再点书签。'); return; } var ok = function() { alert('🎉 提取成功并已复制到剪贴板！\n\n' + u); }; var fb = function() { var t = document.createElement('textarea'); t.value = u; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); var c = false; try { c = document.execCommand('copy'); } catch (_) {} t.remove(); if (c) ok(); else prompt('✅ 提取成功！请按 Ctrl+C 复制：', u); }; if (navigator.clipboard &amp;&amp; window.isSecureContext) { navigator.clipboard.writeText(u).then(ok).catch(fb); } else { fb(); } } catch (e) { alert('❌ 提取出错：' + (e &amp;&amp; e.message ? e.message : e)); } })();</pre>
+      </div>
+    </section>
+
+    <footer class="footer">
+      纯前端本地运行，不收集任何账号或链接信息 · <a href="https://github.com/JW91488/sheerid-extractor" target="_blank" rel="noopener noreferrer">开源仓库 (GitHub)</a>
+    </footer>
   </main>
 
+  <!-- Install Guide Modal -->
   <dialog id="install-dialog" closedby="any" aria-labelledby="dialog-title">
     <div class="dialog-head">
       <h2 id="dialog-title">一键提取 SheerID 链接 · 安装说明</h2>
-      <button
-        type="button"
-        class="dialog-close"
-        commandfor="install-dialog"
-        command="close"
-        aria-label="关闭说明"
-      >×</button>
+      <button type="button" class="dialog-close" commandfor="install-dialog" command="close" aria-label="关闭说明">×</button>
     </div>
 
     <div class="dialog-body">
       <div class="method-box">
-        <h3>方法一：拖到书签栏（最推荐，3 秒搞定）</h3>
+        <h3>方法一：电脑端拖到书签栏（最推荐，3 秒搞定）</h3>
         <ol>
           <li>按 <strong>Ctrl + Shift + B</strong>（Mac 按 <strong>⌘ + Shift + B</strong>）显示浏览器顶部书签栏。</li>
           <li>用鼠标<strong>按住下方橙色按钮不松手</strong>，拖到书签栏松开即可保存为书签。</li>
-          <li>打开 Google One 学生优惠页面，等待出现「验证学生资格 / Get student discounts」按钮后（<strong>不要点网页里的蓝色按钮</strong>），直接点击书签栏里的「一键提取」。</li>
-          <li>弹窗提示提取成功后，链接已自动复制到剪贴板，直接 <strong>Ctrl + V</strong> 粘贴即可。</li>
+          <li>打开 Google One 学生优惠页面，等待出现「验证学生资格 / Get student discounts」按钮后（<strong>不要点网页里的蓝色按钮</strong>），点击书签栏里的「一键提取」。</li>
+          <li>弹窗提示提取成功后，链接已自动复制到剪贴板。</li>
         </ol>
         <div class="method-actions">
-          <a
-            class="bm-btn bm-btn-sm"
-            draggable="true"
-            href="javascript:void((function%20sheeridExtractBookmarkletFn()%20%7B%20try%20%7B%20var%20u%20%3D%20''%3B%20var%20valid%20%3D%20function(s)%20%7B%20return%20typeof%20s%20%3D%3D%3D%20'string'%20%26%26%20%2F%5Ehttps%3F%3A%5C%2F%5C%2F(%3F%3A%5Ba-z0-9-%5D%2B%5C.)*sheerid%5C.com%5C%2F%2Fi.test(s)%20%26%26%20%2FverificationId%3D%5B0-9a-f%5D%7B20%2C%7D%2Fi.test(s)%3B%20%7D%3B%20var%20clean%20%3D%20function(s)%20%7B%20return%20String(s%20%7C%7C%20'')%20.replace(%2F%5C%5Cu002f%7C%5C%5Cx2f%7C%5C%5C%5C%2F%2Fgi%2C%20'%2F')%20.replace(%2F%5C%5Cu003f%7C%5C%5Cx3f%2Fgi%2C%20'%3F')%20.replace(%2F%5C%5Cu003d%7C%5C%5Cx3d%2Fgi%2C%20'%3D')%20.replace(%2F%5C%5Cu0026%7C%5C%5Cx26%7C%26amp%3B%7C%26%2338%3B%7C%26%23x26%3B%2Fgi%2C%20'%26')%20.replace(%2F%5B%5C%5C%22'%5C%5D%5C%7D%2C%3B%5D%2B%24%2Fg%2C%20'')%3B%20%7D%3B%20if%20(%2F(%3F%3A%5E%7C%5C.)sheerid%5C.com%24%2Fi.test(location.hostname)%20%26%26%20valid(location.href))%20%7B%20u%20%3D%20location.href%3B%20%7D%20var%20shadowHtml%20%3D%20%5B%5D%3B%20if%20(!u)%20%7B%20var%20scanRoot%20%3D%20function(root)%20%7B%20if%20(!root%20%7C%7C%20u)%20return%3B%20var%20els%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('a%5Bhref*%3D%22sheerid.com%2Fverify%2F%22%5D%2Ciframe%5Bsrc*%3D%22sheerid.com%2Fverify%2F%22%5D')%20%3A%20%5B%5D%3B%20for%20(var%20k%20%3D%200%3B%20k%20%3C%20els.length%20%26%26%20!u%3B%20k%2B%2B)%20%7B%20var%20cand%20%3D%20els%5Bk%5D.href%20%7C%7C%20els%5Bk%5D.src%20%7C%7C%20''%3B%20if%20(valid(cand))%20%7B%20u%20%3D%20cand%3B%20return%3B%20%7D%20%7D%20var%20all%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('*')%20%3A%20%5B%5D%3B%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20all.length%20%26%26%20!u%3B%20i%2B%2B)%20%7B%20if%20(all%5Bi%5D.shadowRoot)%20%7B%20if%20(all%5Bi%5D.shadowRoot.innerHTML)%20shadowHtml.push(all%5Bi%5D.shadowRoot.innerHTML)%3B%20scanRoot(all%5Bi%5D.shadowRoot)%3B%20%7D%20%7D%20%7D%3B%20scanRoot(document)%3B%20%7D%20if%20(!u)%20%7B%20var%20sources%20%3D%20%5Bdocument.documentElement%20%3F%20document.documentElement.innerHTML%20%3A%20''%5D.concat(shadowHtml)%3B%20var%20directRe%20%3D%20%2F(https%3F%3A(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%7B2%7D(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)verify(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%5B0-9a-f%5D%7B20%2C%7D(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%3F(%3F%3A%5C%3F%7C%5C%5Cu003f%7C%5C%5Cx3f)%5B%5E%5Cs%22'%3C%3E%60%5D%2B)%2Fgi%3B%20var%20encStrictRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%26%5D%2B%2Fgi%3B%20var%20encBroadRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%5D%2B%2Fgi%3B%20for%20(var%20sIdx%20%3D%200%3B%20sIdx%20%3C%20sources.length%20%26%26%20!u%3B%20sIdx%2B%2B)%20%7B%20var%20html%20%3D%20sources%5BsIdx%5D%3B%20if%20(!html)%20continue%3B%20directRe.lastIndex%20%3D%200%3B%20var%20m%3B%20while%20((m%20%3D%20directRe.exec(html))%20!%3D%3D%20null)%20%7B%20var%20c1%20%3D%20clean(m%5B1%5D)%3B%20if%20(valid(c1))%20%7B%20u%20%3D%20c1%3B%20break%3B%20%7D%20%7D%20if%20(!u)%20%7B%20encStrictRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encStrictRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c2%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c2))%20%7B%20u%20%3D%20c2%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20if%20(!u)%20%7B%20encBroadRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encBroadRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c3%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c3))%20%7B%20u%20%3D%20c3%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20%7D%20%7D%20if%20(!u%20%26%26%20window.performance%20%26%26%20performance.getEntriesByType)%20%7B%20var%20ents%20%3D%20performance.getEntriesByType('resource')%20%7C%7C%20%5B%5D%3B%20for%20(var%20j%20%3D%20ents.length%20-%201%3B%20j%20%3E%3D%200%3B%20j--)%20%7B%20if%20(%2Fsheerid%5C.com%5C%2Fverify%5C%2F%2Fi.test(ents%5Bj%5D.name)%20%26%26%20valid(ents%5Bj%5D.name))%20%7B%20u%20%3D%20ents%5Bj%5D.name%3B%20break%3B%20%7D%20%7D%20%7D%20if%20(!valid(u))%20%7B%20alert('%E2%9D%8C%20%E6%9C%AA%E6%89%BE%E5%88%B0%20SheerID%20%E9%AA%8C%E8%AF%81%E9%93%BE%E6%8E%A5%EF%BC%81%E8%AF%B7%E5%85%88%E6%89%93%E5%BC%80%20Google%20One%20%E5%AD%A6%E7%94%9F%E4%BC%98%E6%83%A0%E9%A1%B5%E9%9D%A2%E5%B9%B6%E7%AD%89%E5%BE%85%E3%80%8C%E9%AA%8C%E8%AF%81%E5%AD%A6%E7%94%9F%E8%B5%84%E6%A0%BC%20%2F%20Get%20student%20discounts%E3%80%8D%E6%8C%89%E9%92%AE%E5%87%BA%E7%8E%B0%E5%90%8E%E5%86%8D%E7%82%B9%E4%B9%A6%E7%AD%BE%E3%80%82')%3B%20return%3B%20%7D%20var%20ok%20%3D%20function()%20%7B%20alert('%F0%9F%8E%89%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%E5%B9%B6%E5%B7%B2%E5%A4%8D%E5%88%B6%E5%88%B0%E5%89%AA%E8%B4%B4%E6%9D%BF%EF%BC%81%5Cn%5Cn'%20%2B%20u)%3B%20%7D%3B%20var%20fb%20%3D%20function()%20%7B%20var%20t%20%3D%20document.createElement('textarea')%3B%20t.value%20%3D%20u%3B%20t.setAttribute('readonly'%2C%20'')%3B%20t.style.cssText%20%3D%20'position%3Afixed%3Btop%3A0%3Bleft%3A0%3Bopacity%3A0'%3B%20document.body.appendChild(t)%3B%20t.select()%3B%20var%20c%20%3D%20false%3B%20try%20%7B%20c%20%3D%20document.execCommand('copy')%3B%20%7D%20catch%20(_)%20%7B%7D%20t.remove()%3B%20if%20(c)%20ok()%3B%20else%20prompt('%E2%9C%85%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%EF%BC%81%E8%AF%B7%E6%8C%89%20Ctrl%2BC%20%E5%A4%8D%E5%88%B6%EF%BC%9A'%2C%20u)%3B%20%7D%3B%20if%20(navigator.clipboard%20%26%26%20window.isSecureContext)%20%7B%20navigator.clipboard.writeText(u).then(ok).catch(fb)%3B%20%7D%20else%20%7B%20fb()%3B%20%7D%20%7D%20catch%20(e)%20%7B%20alert('%E2%9D%8C%20%E6%8F%90%E5%8F%96%E5%87%BA%E9%94%99%EF%BC%9A'%20%2B%20(e%20%26%26%20e.message%20%3F%20e.message%20%3A%20e))%3B%20%7D%20%7D)());"
-          >
+          <a class="bm-btn bm-btn-sm" draggable="true" href="javascript:void((function%20sheeridExtractBookmarkletFn()%20%7B%20try%20%7B%20var%20u%20%3D%20''%3B%20var%20valid%20%3D%20function(s)%20%7B%20return%20typeof%20s%20%3D%3D%3D%20'string'%20%26%26%20%2F%5Ehttps%3F%3A%5C%2F%5C%2F(%3F%3A%5Ba-z0-9-%5D%2B%5C.)*sheerid%5C.com%5C%2F%2Fi.test(s)%20%26%26%20%2FverificationId%3D%5B0-9a-f%5D%7B20%2C%7D%2Fi.test(s)%3B%20%7D%3B%20var%20clean%20%3D%20function(s)%20%7B%20return%20String(s%20%7C%7C%20'')%20.replace(%2F%5C%5Cu002f%7C%5C%5Cx2f%7C%5C%5C%5C%2F%2Fgi%2C%20'%2F')%20.replace(%2F%5C%5Cu003f%7C%5C%5Cx3f%2Fgi%2C%20'%3F')%20.replace(%2F%5C%5Cu003d%7C%5C%5Cx3d%2Fgi%2C%20'%3D')%20.replace(%2F%5C%5Cu0026%7C%5C%5Cx26%7C%26amp%3B%7C%26%2338%3B%7C%26%23x26%3B%2Fgi%2C%20'%26')%20.replace(%2F%5B%5C%5C%22'%5C%5D%5C%7D%2C%3B%5D%2B%24%2Fg%2C%20'')%3B%20%7D%3B%20if%20(%2F(%3F%3A%5E%7C%5C.)sheerid%5C.com%24%2Fi.test(location.hostname)%20%26%26%20valid(location.href))%20%7B%20u%20%3D%20location.href%3B%20%7D%20var%20shadowHtml%20%3D%20%5B%5D%3B%20if%20(!u)%20%7B%20var%20scanRoot%20%3D%20function(root)%20%7B%20if%20(!root%20%7C%7C%20u)%20return%3B%20var%20els%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('a%5Bhref*%3D%22sheerid.com%2Fverify%2F%22%5D%2Ciframe%5Bsrc*%3D%22sheerid.com%2Fverify%2F%22%5D')%20%3A%20%5B%5D%3B%20for%20(var%20k%20%3D%200%3B%20k%20%3C%20els.length%20%26%26%20!u%3B%20k%2B%2B)%20%7B%20var%20cand%20%3D%20els%5Bk%5D.href%20%7C%7C%20els%5Bk%5D.src%20%7C%7C%20''%3B%20if%20(valid(cand))%20%7B%20u%20%3D%20cand%3B%20return%3B%20%7D%20%7D%20var%20all%20%3D%20root.querySelectorAll%20%3F%20root.querySelectorAll('*')%20%3A%20%5B%5D%3B%20for%20(var%20i%20%3D%200%3B%20i%20%3C%20all.length%20%26%26%20!u%3B%20i%2B%2B)%20%7B%20if%20(all%5Bi%5D.shadowRoot)%20%7B%20if%20(all%5Bi%5D.shadowRoot.innerHTML)%20shadowHtml.push(all%5Bi%5D.shadowRoot.innerHTML)%3B%20scanRoot(all%5Bi%5D.shadowRoot)%3B%20%7D%20%7D%20%7D%3B%20scanRoot(document)%3B%20%7D%20if%20(!u)%20%7B%20var%20sources%20%3D%20%5Bdocument.documentElement%20%3F%20document.documentElement.innerHTML%20%3A%20''%5D.concat(shadowHtml)%3B%20var%20directRe%20%3D%20%2F(https%3F%3A(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%7B2%7D(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)verify(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%5B0-9a-f%5D%7B20%2C%7D(%3F%3A%5C%5C%5C%2F%7C%5C%2F%7C%5C%5Cu002f%7C%5C%5Cx2f)%3F(%3F%3A%5C%3F%7C%5C%5Cu003f%7C%5C%5Cx3f)%5B%5E%5Cs%22'%3C%3E%60%5D%2B)%2Fgi%3B%20var%20encStrictRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%26%5D%2B%2Fgi%3B%20var%20encBroadRe%20%3D%20%2Fhttps%253A%252F%252F(%3F%3Aservices%7Cmy)%5C.sheerid%5C.com%252Fverify%252F%5B%5E%22'%5Cs%3C%3E%60%5D%2B%2Fgi%3B%20for%20(var%20sIdx%20%3D%200%3B%20sIdx%20%3C%20sources.length%20%26%26%20!u%3B%20sIdx%2B%2B)%20%7B%20var%20html%20%3D%20sources%5BsIdx%5D%3B%20if%20(!html)%20continue%3B%20directRe.lastIndex%20%3D%200%3B%20var%20m%3B%20while%20((m%20%3D%20directRe.exec(html))%20!%3D%3D%20null)%20%7B%20var%20c1%20%3D%20clean(m%5B1%5D)%3B%20if%20(valid(c1))%20%7B%20u%20%3D%20c1%3B%20break%3B%20%7D%20%7D%20if%20(!u)%20%7B%20encStrictRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encStrictRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c2%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c2))%20%7B%20u%20%3D%20c2%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20if%20(!u)%20%7B%20encBroadRe.lastIndex%20%3D%200%3B%20while%20((m%20%3D%20encBroadRe.exec(html))%20!%3D%3D%20null)%20%7B%20try%20%7B%20var%20c3%20%3D%20clean(decodeURIComponent(m%5B0%5D))%3B%20if%20(valid(c3))%20%7B%20u%20%3D%20c3%3B%20break%3B%20%7D%20%7D%20catch%20(_)%20%7B%7D%20%7D%20%7D%20%7D%20%7D%20if%20(!u%20%26%26%20window.performance%20%26%26%20performance.getEntriesByType)%20%7B%20var%20ents%20%3D%20performance.getEntriesByType('resource')%20%7C%7C%20%5B%5D%3B%20for%20(var%20j%20%3D%20ents.length%20-%201%3B%20j%20%3E%3D%200%3B%20j--)%20%7B%20if%20(%2Fsheerid%5C.com%5C%2Fverify%5C%2F%2Fi.test(ents%5Bj%5D.name)%20%26%26%20valid(ents%5Bj%5D.name))%20%7B%20u%20%3D%20ents%5Bj%5D.name%3B%20break%3B%20%7D%20%7D%20%7D%20if%20(!valid(u))%20%7B%20alert('%E2%9D%8C%20%E6%9C%AA%E6%89%BE%E5%88%B0%20SheerID%20%E9%AA%8C%E8%AF%81%E9%93%BE%E6%8E%A5%EF%BC%81%E8%AF%B7%E5%85%88%E6%89%93%E5%BC%80%20Google%20One%20%E5%AD%A6%E7%94%9F%E4%BC%98%E6%83%A0%E9%A1%B5%E9%9D%A2%E5%B9%B6%E7%AD%89%E5%BE%85%E3%80%8C%E9%AA%8C%E8%AF%81%E5%AD%A6%E7%94%9F%E8%B5%84%E6%A0%BC%20%2F%20Get%20student%20discounts%E3%80%8D%E6%8C%89%E9%92%AE%E5%87%BA%E7%8E%B0%E5%90%8E%E5%86%8D%E7%82%B9%E4%B9%A6%E7%AD%BE%E3%80%82')%3B%20return%3B%20%7D%20var%20ok%20%3D%20function()%20%7B%20alert('%F0%9F%8E%89%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%E5%B9%B6%E5%B7%B2%E5%A4%8D%E5%88%B6%E5%88%B0%E5%89%AA%E8%B4%B4%E6%9D%BF%EF%BC%81%5Cn%5Cn'%20%2B%20u)%3B%20%7D%3B%20var%20fb%20%3D%20function()%20%7B%20var%20t%20%3D%20document.createElement('textarea')%3B%20t.value%20%3D%20u%3B%20t.setAttribute('readonly'%2C%20'')%3B%20t.style.cssText%20%3D%20'position%3Afixed%3Btop%3A0%3Bleft%3A0%3Bopacity%3A0'%3B%20document.body.appendChild(t)%3B%20t.select()%3B%20var%20c%20%3D%20false%3B%20try%20%7B%20c%20%3D%20document.execCommand('copy')%3B%20%7D%20catch%20(_)%20%7B%7D%20t.remove()%3B%20if%20(c)%20ok()%3B%20else%20prompt('%E2%9C%85%20%E6%8F%90%E5%8F%96%E6%88%90%E5%8A%9F%EF%BC%81%E8%AF%B7%E6%8C%89%20Ctrl%2BC%20%E5%A4%8D%E5%88%B6%EF%BC%9A'%2C%20u)%3B%20%7D%3B%20if%20(navigator.clipboard%20%26%26%20window.isSecureContext)%20%7B%20navigator.clipboard.writeText(u).then(ok).catch(fb)%3B%20%7D%20else%20%7B%20fb()%3B%20%7D%20%7D%20catch%20(e)%20%7B%20alert('%E2%9D%8C%20%E6%8F%90%E5%8F%96%E5%87%BA%E9%94%99%EF%BC%9A'%20%2B%20(e%20%26%26%20e.message%20%3F%20e.message%20%3A%20e))%3B%20%7D%20%7D)());">
             <svg class="grip-svg" viewBox="0 0 12 18" aria-hidden="true">
               <circle cx="3" cy="3" r="1.4" fill="currentColor"/>
               <circle cx="9" cy="3" r="1.4" fill="currentColor"/>
@@ -697,12 +1545,7 @@
           </a>
 
           <span class="copy-wrap">
-            <button
-              type="button"
-              class="copy-button"
-              command="--copy"
-              commandfor="bm-uri-source"
-            >
+            <button type="button" class="copy-button" command="--copy" commandfor="bm-uri-source">
               <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -718,20 +1561,15 @@
       </div>
 
       <div class="method-box">
-        <h3>方法二：控制台粘贴脚本（无需书签栏）</h3>
+        <h3>方法二：控制台粘贴脚本（不会拖书签时使用）</h3>
         <ol>
           <li>点击下方按钮复制提取脚本。</li>
-          <li>在 Google One 学生优惠页面按 <strong>F12</strong> 打开开发者工具，切到 <strong>Console（控制台）</strong>。</li>
-          <li>粘贴脚本并回车（首次粘贴按提示输入 <code>allow pasting</code> 回车解锁）。</li>
+          <li>打开 Google One 学生优惠页面，按 <strong>F12</strong> 打开开发者工具，切到 <strong>Console（控制台）</strong>。</li>
+          <li>粘贴刚才复制的脚本并按回车（首次粘贴按提示输入 <code>allow pasting</code> 回车解锁）。</li>
         </ol>
         <div class="method-actions">
           <span class="copy-wrap">
-            <button
-              type="button"
-              class="copy-button"
-              command="--copy"
-              commandfor="console-script-source"
-            >
+            <button type="button" class="copy-button" command="--copy" commandfor="console-script-source">
               <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="9" y="9" width="13" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -748,13 +1586,8 @@
 
       <div class="method-box">
         <h3>方法三：手机浏览器</h3>
-        <p>打开 Google One 学生优惠页面，长按「验证学生资格 / Verify」按钮选择「复制链接」；或点进去后直接复制顶部地址栏中带 <code>sheerid.com/verify/</code> 的网址。</p>
+        <p>打开 Google One 学生优惠页面，长按「验证学生资格 / Verify」按钮选择「复制链接」；或点进去后直接复制浏览器顶部地址栏里带 <code>sheerid.com/verify/</code> 的网址。</p>
       </div>
-
-      <details class="source-box">
-        <summary>查看纯本地提取脚本源码（无任何网络上传）</summary>
-        <pre>(function sheeridExtractBookmarkletFn() { try { var u = ''; var valid = function(s) { return typeof s === 'string' &amp;&amp; /^https?:\/\/(?:[a-z0-9-]+\.)*sheerid\.com\//i.test(s) &amp;&amp; /verificationId=[0-9a-f]{20,}/i.test(s); }; var clean = function(s) { return String(s || '') .replace(/\\u002f|\\x2f|\\\//gi, '/') .replace(/\\u003f|\\x3f/gi, '?') .replace(/\\u003d|\\x3d/gi, '=') .replace(/\\u0026|\\x26|&amp;amp;|&amp;#38;|&amp;#x26;/gi, '&amp;') .replace(/[\\&quot;'\]\},;]+$/g, ''); }; if (/(?:^|\.)sheerid\.com$/i.test(location.hostname) &amp;&amp; valid(location.href)) { u = location.href; } var shadowHtml = []; if (!u) { var scanRoot = function(root) { if (!root || u) return; var els = root.querySelectorAll ? root.querySelectorAll('a[href*=&quot;sheerid.com/verify/&quot;],iframe[src*=&quot;sheerid.com/verify/&quot;]') : []; for (var k = 0; k &lt; els.length &amp;&amp; !u; k++) { var cand = els[k].href || els[k].src || ''; if (valid(cand)) { u = cand; return; } } var all = root.querySelectorAll ? root.querySelectorAll('*') : []; for (var i = 0; i &lt; all.length &amp;&amp; !u; i++) { if (all[i].shadowRoot) { if (all[i].shadowRoot.innerHTML) shadowHtml.push(all[i].shadowRoot.innerHTML); scanRoot(all[i].shadowRoot); } } }; scanRoot(document); } if (!u) { var sources = [document.documentElement ? document.documentElement.innerHTML : ''].concat(shadowHtml); var directRe = /(https?:(?:\\\/|\/|\\u002f|\\x2f){2}(?:services|my)\.sheerid\.com(?:\\\/|\/|\\u002f|\\x2f)verify(?:\\\/|\/|\\u002f|\\x2f)[0-9a-f]{20,}(?:\\\/|\/|\\u002f|\\x2f)?(?:\?|\\u003f|\\x3f)[^\s&quot;'&lt;&gt;`]+)/gi; var encStrictRe = /https%3A%2F%2F(?:services|my)\.sheerid\.com%2Fverify%2F[^&quot;'\s&lt;&gt;`&amp;]+/gi; var encBroadRe = /https%3A%2F%2F(?:services|my)\.sheerid\.com%2Fverify%2F[^&quot;'\s&lt;&gt;`]+/gi; for (var sIdx = 0; sIdx &lt; sources.length &amp;&amp; !u; sIdx++) { var html = sources[sIdx]; if (!html) continue; directRe.lastIndex = 0; var m; while ((m = directRe.exec(html)) !== null) { var c1 = clean(m[1]); if (valid(c1)) { u = c1; break; } } if (!u) { encStrictRe.lastIndex = 0; while ((m = encStrictRe.exec(html)) !== null) { try { var c2 = clean(decodeURIComponent(m[0])); if (valid(c2)) { u = c2; break; } } catch (_) {} } } if (!u) { encBroadRe.lastIndex = 0; while ((m = encBroadRe.exec(html)) !== null) { try { var c3 = clean(decodeURIComponent(m[0])); if (valid(c3)) { u = c3; break; } } catch (_) {} } } } } if (!u &amp;&amp; window.performance &amp;&amp; performance.getEntriesByType) { var ents = performance.getEntriesByType('resource') || []; for (var j = ents.length - 1; j &gt;= 0; j--) { if (/sheerid\.com\/verify\//i.test(ents[j].name) &amp;&amp; valid(ents[j].name)) { u = ents[j].name; break; } } } if (!valid(u)) { alert('❌ 未找到 SheerID 验证链接！请先打开 Google One 学生优惠页面并等待「验证学生资格 / Get student discounts」按钮出现后再点书签。'); return; } var ok = function() { alert('🎉 提取成功并已复制到剪贴板！\n\n' + u); }; var fb = function() { var t = document.createElement('textarea'); t.value = u; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select(); var c = false; try { c = document.execCommand('copy'); } catch (_) {} t.remove(); if (c) ok(); else prompt('✅ 提取成功！请按 Ctrl+C 复制：', u); }; if (navigator.clipboard &amp;&amp; window.isSecureContext) { navigator.clipboard.writeText(u).then(ok).catch(fb); } else { fb(); } } catch (e) { alert('❌ 提取出错：' + (e &amp;&amp; e.message ? e.message : e)); } })();</pre>
-      </details>
     </div>
   </dialog>
 
@@ -765,20 +1598,188 @@
 
   <script>
     (function () {
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById('theme-toggle');
       const dialog = document.getElementById('install-dialog');
       const toastEl = document.getElementById('toast');
+      const inspectForm = document.getElementById('inspect-form');
+      const urlInput = document.getElementById('sheerid-input');
+      const pasteBtn = document.getElementById('paste-btn');
+      const clearInputBtn = document.getElementById('clear-input-btn');
+      const inspectResult = document.getElementById('inspect-result');
+      const inspectTitle = document.getElementById('inspect-title');
+      const inspectMeta = document.getElementById('inspect-meta');
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
       let toastTimer = null;
 
       function showToast(msg) {
         clearTimeout(toastTimer);
         toastEl.textContent = msg;
         toastEl.classList.add('show');
-        toastTimer = setTimeout(() => {
-          toastEl.classList.remove('show');
-        }, 2800);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
       }
 
-      // Prevent clicking the bookmarklet directly on this page
+      // Two-state color-scheme toggle (stores only when diverging from system preference)
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getStoredScheme() {
+        try {
+          const val = localStorage.getItem('color-scheme');
+          return val === 'light' || val === 'dark' ? val : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function getEffectiveScheme() {
+        return getStoredScheme() || (darkMedia.matches ? 'dark' : 'light');
+      }
+
+      function syncThemeButton() {
+        const eff = getEffectiveScheme();
+        themeToggle.textContent = eff === 'dark' ? '浅色' : '暗黑';
+        themeToggle.setAttribute('aria-pressed', String(eff === 'dark'));
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const sys = darkMedia.matches ? 'dark' : 'light';
+        const target = getEffectiveScheme() === 'dark' ? 'light' : 'dark';
+        try {
+          if (target === sys) {
+            localStorage.removeItem('color-scheme');
+            metaScheme.content = 'light dark';
+          } else {
+            localStorage.setItem('color-scheme', target);
+            metaScheme.content = target;
+          }
+        } catch {
+          metaScheme.content = target;
+        }
+        syncThemeButton();
+      });
+
+      darkMedia.addEventListener('change', syncThemeButton);
+      syncThemeButton();
+
+      // Tabs switching
+      function activateTab(tabId) {
+        tabs.forEach((tab) => {
+          const active = tab.id === tabId;
+          tab.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel) => {
+          panel.hidden = panel.getAttribute('aria-labelledby') !== tabId;
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => activateTab(tab.id));
+      });
+
+      document.getElementById('jump-deploy-btn').addEventListener('click', () => {
+        activateTab('tab-deploy');
+        document.getElementById('tab-deploy').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('step3-deploy-btn').addEventListener('click', () => {
+        activateTab('tab-deploy');
+      });
+
+      // Local SheerID URL inspector
+      function inspectUrl(raw) {
+        const value = String(raw || '').trim();
+        clearInputBtn.hidden = !value;
+        if (!value) {
+          inspectResult.hidden = true;
+          return;
+        }
+
+        let parsed = null;
+        try {
+          parsed = new URL(value);
+        } catch {
+          parsed = null;
+        }
+
+        const isSheerHost = parsed && /(?:^|\.)sheerid\.com$/i.test(parsed.hostname);
+        const vid = parsed ? parsed.searchParams.get('verificationId') || '' : '';
+        const vidValid = /^[0-9a-f]{20,}$/i.test(vid);
+        const progMatch = parsed ? parsed.pathname.match(/\/verify\/([0-9a-f]{20,})/i) : null;
+
+        inspectResult.hidden = false;
+        inspectMeta.replaceChildren();
+
+        if (isSheerHost && vidValid) {
+          inspectResult.dataset.status = 'ok';
+          inspectTitle.textContent = '✓ 链接格式有效，包含完整 Verification ID';
+
+          const hostSpan = document.createElement('span');
+          hostSpan.append('域名：', Object.assign(document.createElement('code'), { textContent: parsed.hostname }));
+
+          const vidSpan = document.createElement('span');
+          const vidCode = Object.assign(document.createElement('code'), { id: 'parsed-vid', textContent: vid });
+          vidSpan.append('Verification ID：', vidCode);
+
+          inspectMeta.append(hostSpan, vidSpan);
+
+          if (progMatch) {
+            const progSpan = document.createElement('span');
+            progSpan.append('Program ID：', Object.assign(document.createElement('code'), { textContent: progMatch[1] }));
+            inspectMeta.append(progSpan);
+          }
+        } else {
+          inspectResult.dataset.status = 'bad';
+          inspectTitle.textContent = '⚠ 链接格式不完整或非 SheerID 验证链接';
+          const reason = !parsed
+            ? '输入的不是有效网址，请确认已复制完整 https:// 链接。'
+            : !isSheerHost
+              ? '域名不是 sheerid.com，请使用书签栏「一键提取」从 Google One 学生页提取。'
+              : '缺少 20 位以上十六进制 verificationId 参数，请刷新学生页后重新提取。';
+          const span = document.createElement('span');
+          span.textContent = reason;
+          inspectMeta.append(span);
+        }
+      }
+
+      inspectForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        inspectUrl(urlInput.value);
+      });
+
+      urlInput.addEventListener('input', () => {
+        clearInputBtn.hidden = !urlInput.value.trim();
+        if (!urlInput.value.trim()) inspectResult.hidden = true;
+      });
+
+      clearInputBtn.addEventListener('click', () => {
+        urlInput.value = '';
+        clearInputBtn.hidden = true;
+        inspectResult.hidden = true;
+        urlInput.focus();
+      });
+
+      async function pasteAndInspect() {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text.trim()) {
+            showToast('剪贴板为空，请先在学生页点击「一键提取」');
+            return;
+          }
+          urlInput.value = text.trim();
+          inspectUrl(urlInput.value);
+          urlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {
+          urlInput.focus();
+          showToast('请直接在输入框中按 Ctrl + V 粘贴链接');
+        }
+      }
+
+      pasteBtn.addEventListener('click', pasteAndInspect);
+      document.getElementById('step3-paste-btn').addEventListener('click', pasteAndInspect);
+
+      // Prevent accidental clicks on bookmarklet links
       document.querySelectorAll('.bm-btn').forEach((link) => {
         link.addEventListener('click', (event) => {
           event.preventDefault();
@@ -794,11 +1795,8 @@
           const cmd = btn.getAttribute('command');
           const target = document.getElementById(btn.getAttribute('commandfor'));
           if (!target) return;
-          if (cmd === 'show-modal' && typeof target.showModal === 'function') {
-            target.showModal();
-          } else if (cmd === 'close' && typeof target.close === 'function') {
-            target.close();
-          }
+          if (cmd === 'show-modal' && typeof target.showModal === 'function') target.showModal();
+          else if (cmd === 'close' && typeof target.close === 'function') target.close();
         });
       }
 
@@ -816,7 +1814,7 @@
         });
       }
 
-      // Copy button logic (Invoker Commands + single fallback)
+      // Copy button logic
       const timers = new WeakMap();
       let lastAnnouncement = '';
 

@@ -1,0 +1,9 @@
+.git
+.github
+.nojekyll
+.assetsignore
+README.md
+package.json
+vercel.json
+netlify.toml
+wrangler.jsonc

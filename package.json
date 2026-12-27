@@ -1,0 +1,9 @@
+{
+  "name": "sheerid-extractor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone SheerID verification link bookmarklet extractor & local URL checker",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  }
+}
